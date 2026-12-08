@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77.0.3"]
+requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-audit-core"
-version = "0.1.0"
+version = "0.1.0rc4"
 description = "Local tamper-evident SQLite event ledger with a separately stored anchor"
 readme = "README.md"
 requires-python = ">=3.10"

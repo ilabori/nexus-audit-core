@@ -8,7 +8,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from .audit_store import AuditStore, ZERO
+from .audit_store import AppendOutcomeUnknown, AuditStore, ZERO
 
 
 def store_for(root):
@@ -37,6 +37,7 @@ def initialize(store):
                 "CREATE TABLE events(seq INTEGER PRIMARY KEY,"
                 "payload TEXT NOT NULL,prev TEXT NOT NULL,digest TEXT NOT NULL)"
             )
+            conn.execute('PRAGMA user_version=1')
             conn.commit()
             state = store.scan(conn)
             if state != {"events": 0, "head": ZERO, "valid": True}:
@@ -60,8 +61,17 @@ def main(argv=None):
             result = {"ok": True}
         else:
             result = store.verify()
-        print(json.dumps(result, sort_keys=True))
-        return 0
+    except AppendOutcomeUnknown as exc:
+        print(json.dumps({"ok": None, "outcome": "unknown", "phase": exc.phase,
+                          "before": exc.before, "expected": exc.expected},
+                         sort_keys=True), file=sys.stderr)
+        return 3
     except (OSError, ValueError, sqlite3.Error) as exc:
-        print(json.dumps({"ok": False, "error_type": type(exc).__name__}), file=sys.stderr)
+        error = {"ok": False, "error_type": type(exc).__name__}
+        if args.command == "append":
+            error["outcome"] = "rejected"
+        print(json.dumps(error), file=sys.stderr)
         return 1
+    # A transport/output failure is not evidence that an append was rejected.
+    print(json.dumps(result, sort_keys=True), flush=True)
+    return 0
