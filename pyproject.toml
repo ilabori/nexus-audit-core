@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-audit-core"
+version = "0.1.0"
+description = "Local tamper-evident SQLite event ledger with a separately stored anchor"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Operating System :: POSIX :: Linux",
+]
+
+[project.scripts]
+nexus-audit = "nexus_audit_core.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nexus_audit_core*"]
+
+[tool.setuptools.package-data]
+nexus_audit_core = ["SECURITY.md"]
